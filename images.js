@@ -28,10 +28,10 @@ const VIGNETTES={
 'Lequel n’est pas un agrume ?':['Grenade (fruit)','Citron','Citrus maxima||Pomelo||Pamplemoussier','Kumquat'],
 'Quel cocktail ne contient pas de rhum ?':['Margarita (cocktail)','Mojito','Piña colada','Daïquiri'],
 'Lequel n’est pas une spécialité italienne ?':['Paella','Risotto','Polenta','Osso buco'],
-'Lequel n’est pas un légume racine ?':['Épinard','Carotte','Navet','Radis rose||Radis cultivé||Raphanus sativus','Betterave rouge||Betterave potagère||Betterave sucrière'],
+'Lequel n’est pas un légume racine ?':['Épinard','Carotte','Navet','Radis noir||Radis rose||Radis cultivé||Raphanus sativus','Betterave rouge||Betterave potagère||Betterave sucrière'],
 'Quel vin n’est pas un bordeaux ?':['Pommard','Château Margaux','Pauillac','Saint-Émilion'],
 'Lequel n’est pas un instrument à vent ?':['Harpe','Hautbois','Trombone (instrument)||Trombone à coulisse||Trombone ténor','Flûte traversière','Tuba (instrument)||Tuba (musique)||Tuba||Tuba contrebasse'],
-'Lequel n’est pas une danse ?':['Sitar','Tango (danse)||Tango argentin','Valse','Salsa||Danse salsa||Salsa cubaine||Casino (danse)','Flamenco'],
+'Lequel n’est pas une danse ?':['Sitar','Tango (danse)||Tango argentin','Valse','💃','Flamenco'],
 'Lequel n’est pas un opéra ?':['🦢','🌹','🥂','🪄'],
 'Lequel n’est pas un film de Steven Spielberg ?':['👽','🚲','🦈','🦖'],
 'Lequel n’est pas un film Pixar ?':['🧅','🏎️','🤖','💀','🛵'],
@@ -70,7 +70,7 @@ const VIGNETTES={
 };
 // les questions sans image possible (portraits, nombres…) ne sont plus tirées
 BANK[7]=BANK[7].filter(q=>q.im||(q.v=VIGNETTES[q.q]));
-const VIG=(()=>{const K='bh-vignettes-3';let m={},cours=null;try{m=JSON.parse(localStorage.getItem(K))||{}}catch{}
+const VIG=(()=>{const K='bh-vignettes-4';let m={},cours=null;try{m=JSON.parse(localStorage.getItem(K))||{}}catch{}
  const url=w=>w.split('||').map(t=>m[t]).find(Boolean);
  const wiki=t=>/^[A-Za-zÀ-ÿ]/.test(t);
  const pose=()=>document.querySelectorAll('.vg[data-w]:empty').forEach(e=>{if(e.n==2)return;if(e.n)e.n=2;const u=url(e.dataset.w);if(!u)return;const i=new Image;i.alt='';i.onload=()=>e.replaceChildren(i);i.onerror=()=>{if(!e.n){e.n=1;setTimeout(()=>e.isConnected&&!e.firstChild&&pose(),2500)}};i.src=u});
