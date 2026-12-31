@@ -19,7 +19,7 @@ const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 /* ---------- état ---------- */
 const LISTE=[0,1,2,3,12,10,5,6,11,7,8,9]; // jeux proposés, dans l'ordre ; le n° 4 (Qui de nous ?) a été retiré, les numéros des autres ne changent pas
 const BASE=[{n:'Maëlig',s:1,f:2,c:0},{n:'Camille',s:0,f:0,c:1},{n:'Guillaume',s:4,f:5,c:2},{n:'Léa',s:2,f:3,c:3},{n:'Gauthier',s:6,f:1,c:4}]; // la petite foule de l'accueil
-const V='2',MAX=8; // V : à augmenter quand les questions ou les échanges changent, pour que tous les téléphones se mettent à jour
+const V='3',MAX=8; // V : à augmenter quand les questions ou les échanges changent, pour que tous les téléphones se mettent à jour
 const fresh=()=>({room:null,P:[],me:-1,host:0,hist:[],mode:'libre',skip:[],fete:'',card:0});
 // S : la partie. PH : l'écran que tout le monde regarde, décidé par l'hôte. H : le jeu en cours, côté hôte. G : le jeu en cours, affiché ici. MR : ma réponse.
 let S=fresh(),G=null,H=null,PH=null,draft=null,scr='home',hote=false,EP=0,MR=null,PROF=null,CODE='',MONTRE='';

@@ -215,10 +215,23 @@ E(CI,'Au cinéma','🎬 🍿 🎥 🧛 🤖 👽 🦖 🚀 🧙 🦸 👻 🤠 �
 {t:AR,q:'Carreaux de ciment',gen:carr,plein:1}];
 
 /* ---------- 7 différences ---------- */
+// combinaisons écartées après mesure : changement caché, trop petit ou trop loin du point à toucher
+const NON=new Set('0.6.5 0.9.t0.8 0.9.t1.2 0.9.c-0.3 0.9.c0.4 1.8.4 1.8.d0-4.5 1.8.t1.2 1.9.t1.2 2.4.t1.2 2.13.t1.2 2.14.4 3.6.c-0.3 3.6.c0.4 3.9.c-0.3 3.9.c0.4 3.10.c-0.3 3.10.c0.4 3.14.d0-4.5 3.14.t0.8 3.14.t1.2 3.14.c-0.3 3.14.c0.4 5.3.t1.2 5.12.4 5.13.d50 5.13.d-50 5.13.t1.2 5.14.d50 5.14.d-50 5.14.t1.2 6.4.t1.2 6.7.5 6.9.c-0.3 6.9.c0.4 6.12.c-0.3 7.2.d-50 7.2.d0-4.5 7.2.t0.8 7.2.t1.2 7.2.c-0.3 7.2.c0.4 7.6.d50 7.6.d-50 7.6.t0.8 7.6.t1.2 7.6.c-0.3 7.6.c0.4 7.9.t1.2 7.10.d50 7.10.d-50 7.10.t0.8 7.10.t1.2 7.10.c-0.3 7.10.c0.4 7.12.d0-4.5 7.12.t1.2 7.13.d50 7.13.d-50 7.13.t0.8 7.13.t1.2 7.13.c-0.3 7.13.c0.4 8.15.t0.8 8.15.t1.2 8.15.c-0.3 8.15.c0.4 9.0.4'.split(' '));
 G7={
- // tire sept différences, espacées, et choisit pour chacune la variante et le côté
- tirer(s){const o=[];for(const i of mixB(s.o.map((_,i)=>i))){const a=s.o[i];if(o.length<7&&o.every(x=>Math.hypot(s.o[x.i][0]-a[0],s.o[x.i][1]-a[1])>19))o.push({i,v:4+(Math.random()*(a.length-4)|0),c:Math.random()<.5?0:1})}return o},
- img:(s,D,c,rond='')=>`<svg viewBox="0 0 320 200" class="sc" data-c="${c}">${s.f}${s.o.map((a,i)=>{const x=D.find(y=>y.i==i);return a[x&&x.c==c?x.v:3]}).join('')}<g class="rd">${rond}</g></svg>`,
+ // Différences subtiles : v = 4 et plus, petit détail de forme (mêmes couleurs) ; sinon m = objet décalé, agrandi ou réduit, ou teinte un peu changée
+ choix(a){const cl=t=>[...new Set(t.match(/#[0-9a-f]{6}/gi)||[])].sort().join(),o=[];
+  for(let v=4;v<a.length;v++)if(a[v]&&cl(a[v])==cl(a[3]))o.push({v},{v});
+  if(!/M-?[0-5] |width="3\d\d"/.test(a[3])){for(const x of [[5,0],[-5,0],[0,-4.5]])o.push({m:['d',...x]});o.push({m:['t',.8]},{m:['t',1.2]},{m:['t',.8]})}
+  o.push({m:['c',-.3]},{m:['c',.4]});const n=SC.findIndex(s=>s.o?.includes(a));return o.filter(x=>!NON.has(n+'.'+SC[n].o.indexOf(a)+'.'+(x.v||x.m.join(''))))},
+ dessin(a,x){if(!x)return a[3];if(x.v)return a[x.v];const [t,u,w]=x.m;
+  if(t=='d')return `<g transform="translate(${u} ${w})">${a[3]}</g>`;
+  if(t=='t')return `<g transform="translate(${a[0]} ${a[1]}) scale(${u}) translate(${-a[0]} ${-a[1]})">${a[3]}</g>`;
+  // la couleur principale devient un peu plus sombre ou plus claire
+  const f=[...a[3].matchAll(/fill="(#[0-9a-f]{6})"/gi)].map(y=>y[1]).find(y=>y.toLowerCase()!=K.toLowerCase())||(a[3].match(/stroke="(#[0-9a-f]{6})"/i)||[])[1];if(!f)return a[3];
+  const n=[1,3,5].map(z=>parseInt(f.slice(z,z+2),16)),lum=(n[0]*3+n[1]*6+n[2])/10,sens=lum>150?-.24:lum<70?.35:u,g='#'+n.map(z=>Math.round(sens<0?z*(1+sens):z+(255-z)*sens).toString(16).padStart(2,'0')).join('');return a[3].split(f).join(g)},
+ // tire sept différences, espacées, au plus trois du même genre
+ tirer(s){const o=[],nb={};for(const i of mixB(s.o.map((_,i)=>i))){const a=s.o[i];if(o.length<7&&this.choix(a).length&&o.every(x=>Math.hypot(s.o[x.i][0]-a[0],s.o[x.i][1]-a[1])>19)){const l=mixB(this.choix(a)),g=x=>x.v?'v':x.m[0],x=l.find(x=>(nb[g(x)]||0)<(g(x)=='c'?2:3))||l[0];nb[g(x)]=(nb[g(x)]||0)+1;o.push({i,...x,c:Math.random()<.5?0:1})}}return o},
+ img:(s,D,c,rond='')=>`<svg viewBox="0 0 320 200" class="sc" data-c="${c}">${s.f}${s.o.map((a,i)=>{const x=D.find(y=>y.i==i);return G7.dessin(a,x&&x.c==c?x:null)}).join('')}<g class="rd">${rond}</g></svg>`,
  rond:(a,cl='')=>['ds ',''].map(z=>`<circle class="${z+cl}" cx="${a[0]}" cy="${a[1]}" r="${Math.max(16,a[2])}"/>`).join(''),
  tout:SC,cartes:(q,n)=>q.gen?q.gen(n):mixB([...q.m]).slice(0,n).map(x=>`<span>${x}</span>`)};
 }
