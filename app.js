@@ -253,7 +253,7 @@ const quick=T=>({
  play(q){const o=G.o=mix(q.o.map((_,i)=>i)),i7=G.g==7;page(`<div class="q">${q.q}</div><div class="op mt ${i7?'g2':''} ${q.im?'im':''} ${q.v?'vi':''}">${o.map(i=>`<button data-p="${i}" ${q.im?`aria-label="${q.o[i]}"`:''}>${q.im?`<img src="${q.im[i]}" alt="">`:q.v?VIG.html(q.v[i])+`<span>${q.o[i]}</span>`:q.o[i]}</button>`).join('')}</div>`,T);if(q.v)VIG.charge();
   $('.op').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;const v=+b.dataset.p;fige(b);repond(v,1,v==q.a?Math.round(50*left()/T):0)}},
  score(q){S.P.forEach((_,p)=>{if(G.a[p]===q.a)G.rp[p]=100+G.b[p]})},
- corr(q){corr(q,`<div class="ans">${q.o[q.a]}</div><div class="op">${[q.a,...G.o.filter(i=>i!=q.a)].map(i=>`<div class="r ${i==q.a?'':'no'}">${q.im?`<img class="th" src="${q.im[i]}" alt="">`:q.v?VIG.html(q.v[i]):''}<span>${q.o[i]}</span>${avs(J().filter(p=>G.a[p]==i))}</div>`).join('')}</div>`,G.a[me()]==null?'Temps écoulé':mine());if(q.v)VIG.charge()}});
+ corr(q){corr(q,`<div class="ans">${q.o[q.a]}</div><div class="op">${[q.a,...G.o.filter(i=>i!=q.a)].map(i=>`<div class="r ${i==q.a?'':'no'}">${q.im?`<img class="th" src="${q.im[i]}" alt="">`:q.v?VIG.html(q.v[i]):''}<span>${q.o[i]}</span>${avs(J().filter(p=>G.a[p]==i))}</div>`).join('')}</div>${q.v?.some(t=>/^[A-Z]/.test(t))?'<p class="sm mut">Photos : Wikipédia</p>':''}`,G.a[me()]==null?'Temps écoulé':mine());if(q.v)VIG.charge()}});
 
 // indices progressifs : jeux 3 et 8
 const steps=(pts,T,draw,next,sol)=>({
