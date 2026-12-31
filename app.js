@@ -28,7 +28,7 @@ const me=()=>S.me,nm=i=>i==S.me?'Toi':esc(S.P[i].n),real=i=>esc(S.P[i]?.n??''),a
 const J=()=>G?.in||S.P.map((_,p)=>p);
 const pack=()=>({r:S.room,P:S.P.map(p=>[p.id,p.n,p.s,p.f,p.c]),H:S.hist.map(h=>[h.g,h.s,h.in]),m:S.mode,k:S.skip,f:S.fete,h:S.host});
 const deplie=d=>{S={...fresh(),card:S.card,room:d.r,P:d.P.map(([id,n,s,f,c])=>({id,n,s:s|0,f:f|0,c:c|0})),hist:d.H.map(([g,s,qui])=>({g,s,in:qui,rk:ranking(s,qui)})),mode:d.m,skip:d.k,fete:d.f,host:d.h};S.me=S.P.findIndex(p=>p.id==NET.pid)};
-const save=()=>{try{CODE?localStorage.setItem(KEY,JSON.stringify({hote,EP,CODE,PROF,MR,PH,H,S:S.room?pack():null,d:Date.now()})):localStorage.removeItem(KEY)}catch{}};
+const save=()=>{try{CODE?STOCK.setItem(KEY,JSON.stringify({hote,EP,CODE,PROF,MR,PH,H,S:S.room?pack():null,d:Date.now()})):STOCK.removeItem(KEY)}catch{}};
 const pub=()=>{if(hote){NET.dire({h:{ep:EP,v:V,S:pack(),PH,H}})}save()};
 
 /* ---------- liaison entre téléphones ---------- */
@@ -150,7 +150,7 @@ rand(){Object.assign(draft.p,{s:ri(8),f:ri(6),c:ri(8)});look()},
 set(v){const [k,n]=v.split(':');draft.p[k]=+n;look()},
 part(v){draft.part=v;look()},
 ready(){const p=draft.p,n=$('#pn').value.trim().slice(0,14);if(!n){$('#pn').focus();return toast('Écris ton prénom')}
- PROF={n,s:p.s,f:p.f,c:p.c,v:Date.now()};try{localStorage.setItem('bh-profil',JSON.stringify(PROF))}catch{}
+ PROF={n,s:p.s,f:p.f,c:p.c,v:Date.now()};try{STOCK.setItem('bh-profil',JSON.stringify(PROF))}catch{}
  if(draft.host){hote=true;EP=1;MR=null;H=null;PH=null;S={...fresh(),fete:draft.fete||'',P:[{...PROF,id:NET.pid}],me:0,host:0};CODE=Array.from({length:4},()=>pick('ABCDEFGHJKLMNPRSTUVWXYZ')).join('');S.room={name:draft.name,code:CODE};NET.ouvrir(CODE,recu);return phase('lobby')}
  if(hote){const c=S.P.some((q,j)=>j!=S.me&&q.c==p.c)?S.P[S.me].c:p.c;S.P[S.me]={...PROF,c,id:NET.pid};pub();return A.salon()}
  NET.dire({prof:PROF});if(draft.edit)return A.salon();attente('Tu entres dans le salon…');recu()},
@@ -198,7 +198,7 @@ replay(v){if(!hote)return;const th=G.th||[],n=G.n;phase('rules',{g:+v,th,n});S.f
 };
 const LIBRE=['lobby','menu','final'];let RK='';
 const lien=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'?p='+S.room.code;
-const neuf=()=>{let p;try{p=JSON.parse(localStorage.getItem('bh-profil'))}catch{}return p||{n:'',s:ri(8),f:ri(6),c:ri(8)}};
+const neuf=()=>{let p;try{p=JSON.parse(STOCK.getItem('bh-profil'))}catch{}return p||{n:'',s:ri(8),f:ri(6),c:ri(8)}};
 const pl=i=>{const la=ici(i);return `<div class="pl ${la?'':'off'}">${ava(i)}<span><b>${real(i)}${i==S.me?' (toi)':''}</b><small>${la?'Connexion active':'Déconnecté'}</small></span><small>${i==S.host?'Hôte':''}</small></div>`};
 const invite=()=>`<div class="row" style="gap:18px"><div class="qr" role="img" aria-label="QR code pour rejoindre la partie">${qr(lien())}</div><div><span class="sm">Code de la partie</span><div class="code" style="font-size:min(12.5vw,50px);font-stretch:100%">${S.room.code}</div><button class="ln" style="text-align:left" data-a="copy">Envoyer l’invitation</button></div></div>`;
 function rejoindre(c){hote=false;CODE=c;S=fresh();G=H=PH=MR=null;MONTRE='';draft={host:false};let d=null;PROF=null;attente('On cherche la partie…');NET.ouvrir(c,recu);later(()=>{if(scr=='attente')$('#wt').textContent=`Personne ne répond avec le code ${c}. Vérifie les quatre lettres, et que la partie est ouverte sur l’autre téléphone.`},9000)}
@@ -229,8 +229,8 @@ const FETE={an:NA,noel:NO};
 // Toute l'année : catégories au choix, sans les questions de fête. Nouvel An ou Noël : deux questions de fête pour une autre, jamais l'autre fête.
 const pool=()=>{const f=FETE[S.fete],b=BANK[G.g];return f?b.filter(q=>q.t==f||(q.t!=NA&&q.t!=NO)):b.filter(q=>q.t!=NA&&q.t!=NO&&(!G.th.length||G.th.includes(q.t)))};
 const VK='brouhaha-vues',cle=q=>q.c?q.c[0]:q.i||(q.l?q.l.map(x=>x[0]).sort().join():q.q);
-let vues={};try{vues=JSON.parse(localStorage.getItem(VK))||{}}catch{}
-const vu=q=>{const l=vues[G.g]=(vues[G.g]||[]).filter(k=>k!=cle(q));l.push(cle(q));try{localStorage.setItem(VK,JSON.stringify(vues))}catch{}};
+let vues={};try{vues=JSON.parse(STOCK.getItem(VK))||{}}catch{}
+const vu=q=>{const l=vues[G.g]=(vues[G.g]||[]).filter(k=>k!=cle(q));l.push(cle(q));try{STOCK.setItem(VK,JSON.stringify(vues))}catch{}};
 const inedites=p=>p.filter(q=>!(vues[G.g]||[]).includes(cle(q)));
 function tirage(n){const p=pool(),f=FETE[S.fete],neuf=mix(inedites(p)),ev=neuf.filter(q=>q.t==f),au=neuf.filter(q=>q.t!=f),o=[];
  while(o.length<n&&(ev.length||au.length))o.push(ev.length&&(o.length%3<2||!au.length)?ev.pop():au.pop());
@@ -434,8 +434,8 @@ setInterval(()=>{const e=$('#etat');let h='';if(CODE&&scr!='home'){coupe=NET.con
 let veille=null;const eveil=async()=>{if(!CODE||document.hidden||veille&&!veille.released)return;try{veille=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('click',eveil);document.addEventListener('visibilitychange',()=>{if(!document.hidden){eveil();NET.reveil()}});
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-{const lien=(new URLSearchParams(location.search).get('p')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(lien)history.replaceState(null,'',location.pathname);
+{const lien=(new URLSearchParams(location.search).get('p')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);let d=null;try{d=JSON.parse(STOCK.getItem(KEY))}catch{}
+ if(lien&&STOCK===window.localStorage)history.replaceState(null,'',location.pathname);
  if(d?.CODE&&Date.now()-d.d<8*36e5&&(!lien||lien==d.CODE))reprise(d);
  else if(lien.length==4)rejoindre(lien);else A.home()}
 

@@ -1,10 +1,12 @@
 // Liaison entre téléphones. Chaque téléphone diffuse son état complet (« absolu ») dès qu'il change et toutes les 2 secondes :
 // un message perdu est donc rattrapé tout seul. Deux relais gratuits en parallèle : si l'un tombe, l'autre continue.
+// ?essai dans l'adresse : chaque onglet compte comme un téléphone différent, pour tester sur un seul appareil
+const STOCK=(()=>{try{return /[?&]essai/.test(location.search)?sessionStorage:localStorage}catch{return{getItem(){return null},setItem(){},removeItem(){}}}})();
 const NET=(()=>{
  const RELAIS=window.NET_RELAIS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
- let pid;try{pid=sessionStorage.getItem('bh-pid')||localStorage.getItem('bh-pid')}catch{}
+ let pid;try{pid=STOCK.getItem('bh-pid')}catch{}
  if(!pid){pid=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36)).join('').slice(0,9);}
- try{localStorage.setItem('bh-pid',pid);sessionStorage.setItem('bh-pid',pid)}catch{}
+ try{STOCK.setItem('bh-pid',pid)}catch{}
  let cs=[],sujet='',etat={},pairs=new Map(),n=0,cb=()=>{},t=0,due=0;
  const envoie=()=>{due=0;if(!sujet)return;const m=JSON.stringify({p:pid,n:++n,t:Date.now(),e:etat});cs.forEach(c=>{if(c.connected)try{c.publish(sujet+'/'+pid,m,{qos:0})}catch{}})};
  const recoit=(top,b)=>{if(!top.startsWith(sujet+'/'))return;let m;try{const s=b.toString();if(s.length>60000)return;m=JSON.parse(s.replace(/</g,'‹'))}catch{return}
