@@ -19,7 +19,7 @@ const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 /* ---------- état ---------- */
 const LISTE=[0,1,2,3,12,10,5,6,11,7,8,9]; // jeux proposés, dans l'ordre ; le n° 4 (Qui de nous ?) a été retiré, les numéros des autres ne changent pas
 const BASE=[{n:'Maëlig',s:1,f:2,c:0},{n:'Camille',s:0,f:0,c:1},{n:'Guillaume',s:4,f:5,c:2},{n:'Léa',s:2,f:3,c:3},{n:'Gauthier',s:6,f:1,c:4}]; // la petite foule de l'accueil
-const V='1',MAX=8; // V : à augmenter quand les questions ou les échanges changent, pour que tous les téléphones se mettent à jour
+const V='2',MAX=8; // V : à augmenter quand les questions ou les échanges changent, pour que tous les téléphones se mettent à jour
 const fresh=()=>({room:null,P:[],me:-1,host:0,hist:[],mode:'libre',skip:[],fete:'',card:0});
 // S : la partie. PH : l'écran que tout le monde regarde, décidé par l'hôte. H : le jeu en cours, côté hôte. G : le jeu en cours, affiché ici. MR : ma réponse.
 let S=fresh(),G=null,H=null,PH=null,draft=null,scr='home',hote=false,EP=0,MR=null,PROF=null,CODE='',MONTRE='';
@@ -70,7 +70,7 @@ const temps=()=>{G.tard?.();G.clos=1;$('.v')?.classList.add('clos');if(hote)late
 const fige=b=>{const o=b.parentNode;b.classList.add('me');o.classList.add('lock');$$('button',o).forEach(x=>x.disabled=true)};
 
 /* ---------- écrans communs ---------- */
-const VUE={lobby(){lobby()},menu(){A.menu()},rules(){vRegles()},cd(){compte()},
+const VUE={lobby(){lobby()},menu(){A.menu()},rules(){if(G.g==7)VIG.charge();vRegles()},cd(){compte()},
  jeu(){G.q=BANK[G.g][G.qi];vu(G.q);avecGraine(G.seed,()=>RUN[G.g].play(G.q));if(rep(me())?.f)$('.v').classList.add('clos')},
  vote(){G.q=BANK[G.g][G.qi];RUN[G.g].vote(G.q);if(rep(me())?.f)$('.v').classList.add('clos')},
  corr(){G.q=BANK[G.g][G.qi];if(!G.joue){avecGraine(G.seed,()=>RUN[G.g].play(G.q));Object.assign(G,copie(PH.G))}RUN[G.g].corr(G.q)},
@@ -83,7 +83,7 @@ function montre(s){shut();const p=PH,t=p.t;
 
 /* ---------- meneur de jeu (téléphone de l'hôte) ---------- */
 const base=()=>({g:H.g,n:H.n,i:H.i,L:H.qs.length,in:H.in,qi:H.qs[H.i],seed:H.seed,qk:H.qk});
-function lancer(g,n,th){G={g,n,th};const l=tirage(g==9?12:g==11?1:n);H={g,n,th,qs:l.map(q=>BANK[g].indexOf(q)),i:0,in:J().filter(ici),tot:S.P.map(()=>0),trap:S.P.map(()=>0),flair:S.P.map(()=>0)};
+function lancer(g,n,th){if(g==7)VIG.charge();G={g,n,th};const l=tirage(g==9?12:g==11?1:n);H={g,n,th,qs:l.map(q=>BANK[g].indexOf(q)),i:0,in:J().filter(ici),tot:S.P.map(()=>0),trap:S.P.map(()=>0),flair:S.P.map(()=>0)};
  if(g==9&&H.in.length<2)return toast('Il faut au moins deux joueurs pour la bombe');phase('cd',{g,in:H.in})}
 function manche(){H.seed=ri(1e9);H.qk=Date.now().toString(36);if(H.g==9)return bombe0();phase('jeu',base(),H.g==11?[]:null)}
 function finHote(){if(!hote||!G||G.fh||!['jeu','vote'].includes(PH.t))return;G.fh=1;const n=S.P.length,g=G.g,mem=g==11;
@@ -208,7 +208,7 @@ function reprise(d){hote=d.hote;EP=d.EP;CODE=d.CODE;PROF=d.PROF;MR=d.MR;H=d.H;if
 function prof(p){draft.p=p;draft.part='s';put(top(draft.edit?'salon':draft.host?'create':'home')+`<div class="v" style="padding-top:0"><h1>À quoi tu ressembles ?</h1><div class="row"><div id="pv" style="width:128px;flex:none"></div><div class="sp" style="display:grid;gap:10px"><label class="fld">Prénom<input id="pn" maxlength="14" placeholder="Ton prénom" value="${esc(p.n)}" autocomplete="off"></label><button class="ln" style="text-align:left" data-a="rand">Au hasard</button></div></div><div id="lk" style="display:grid;gap:14px"></div></div><div class="foot">${bt('ready',draft.edit?'Enregistrer':draft.host?'Ouvrir le salon':'Entrer dans le salon')}</div>`,null,'profil');look()}
 function look(){const p=draft.p,k=draft.part;$('#pv').innerHTML=av(p);
  $('#lk').innerHTML=`<div class="seg">${[['s','Forme'],['f','Tête'],['c','Couleur']].map(([v,t])=>`<button data-a="part" data-v="${v}" aria-pressed="${v==k}">${t}</button>`).join('')}</div><div class="sw">${(k=='s'?NSH:k=='f'?NEY:COLORS.map(c=>c[1])).map((t,i)=>`<button data-a="set" data-v="${k}:${i}" aria-label="${t}" aria-pressed="${p[k]==i}">${k=='c'?`<i style="background:${COLORS[i][0]}"></i>`:av({...p,[k]:i})}</button>`).join('')}</div>`}
-function lobby(){amb(S.fete);const n=S.P.length;put(top('home')+`<div class="v" style="padding-top:0"><h1>${esc(S.room.name)}</h1>${invite()}<div class="lst" id="pls">${S.P.map((_,i)=>pl(i)).join('')}</div><p class="mut" id="wt">${n<2?'Les autres scannent le QR code ou ouvrent ton invitation, ils apparaîtront ici.':`${n} dans le salon`}</p></div><div class="foot">${hote?bt('menu','Ouvrir les jeux'):`<p class="ver ctr">${real(S.host)} lance quand tout le monde est là</p>`}</div>`,null,'lobby')}
+function lobby(){amb(S.fete);VIG.charge();const n=S.P.length;put(top('home')+`<div class="v" style="padding-top:0"><h1>${esc(S.room.name)}</h1>${invite()}<div class="lst" id="pls">${S.P.map((_,i)=>pl(i)).join('')}</div><p class="mut" id="wt">${n<2?'Les autres scannent le QR code ou ouvrent ton invitation, ils apparaîtront ici.':`${n} dans le salon`}</p></div><div class="foot">${hote?bt('menu','Ouvrir les jeux'):`<p class="ver ctr">${real(S.host)} lance quand tout le monde est là</p>`}</div>`,null,'lobby')}
 const FX={'':'Vous choisissez les catégories avant chaque jeu.',an:'Surtout des questions sur le Nouvel An, sans catégories à choisir.',noel:'Surtout des questions sur Noël, sans catégories à choisir.'};
 function vRegles(){const v=G.g;amb(S.fete);G.th=G.th||[];G.n=G.n||NB(v);const x=GAMES[v];put((hote?top('menu',S.mode=='suite'?'Prochain jeu':''):`<div class="top"><b class="sp ver" style="padding-left:20px">Prochain jeu</b></div>`)+`<div class="v" style="padding-top:0"><h1 aria-label="${x.n}">${rit(x.n)}</h1><div class="hero" style="margin:0 -20px">${ill(v)}</div>${x.r.map(t=>`<p>${t}</p>`).join('')}<div class="pts">${x.p.map(([a,b])=>`<div><span>${a}</span><b>${b}${/^\+?\s?\d+$/.test(b)||/jusqu/.test(b)?' points':''}</b></div>`).join('')}</div></div><div class="foot">${!hote?`<p class="ver ctr">${real(S.host)} prépare le jeu…</p>`:S.fete?(v==9?bt('begin','Lancer pour tout le monde'):bt('count','Choisir la durée')):bt('themes','Choisir les thèmes')}${hote&&S.mode=='suite'?`<button class="ln" data-a="skip" data-v="${v}">Passer ce jeu</button>`:''}</div>`,+v,'rules')}
 function vPoints(){const o=ranking(G.tot);put(gt('Les points')+`<div class="v"><h1>${G.i+1==G.L?'Avant le verdict':'Où en est-on ?'}</h1><div class="lst">${o.map(e=>`<div class="lr"><em>${e.r}</em>${ava(e.p,G.rp[e.p]>0)}<span>${nm(e.p)}<small>${G.rp[e.p]?`+${G.rp[e.p]} ${G.g==10?'sur ce dessin':'sur cette '+MO()}`:'Rien cette fois'}</small></span><b>${nf(e.s)}</b></div>`).join('')}</div></div><div class="foot">${G.i+1<G.L?hb('nextq',G.g==10?'Dessin suivant':G.g==11?'Grille suivante':G.g==12?'Destination suivante':'Question suivante'):hb('result','Voir le résultat')}</div>`,G.g,'points')}
@@ -250,10 +250,10 @@ const mine=()=>G.rp[me()]?`Bien vu, +${G.rp[me()]} points`:'Raté pour cette foi
 
 // choix rapide : jeux 0 et 7
 const quick=T=>({
- play(q){const o=G.o=mix(q.o.map((_,i)=>i)),i7=G.g==7;page(`<div class="q">${q.q}</div><div class="op mt ${i7?'g2':''} ${q.im?'im':''}">${o.map(i=>`<button data-p="${i}" ${q.im?`aria-label="${q.o[i]}"`:''}>${q.im?`<img src="${q.im[i]}" alt="">`:q.o[i]}</button>`).join('')}</div>`,T);
+ play(q){const o=G.o=mix(q.o.map((_,i)=>i)),i7=G.g==7;page(`<div class="q">${q.q}</div><div class="op mt ${i7?'g2':''} ${q.im?'im':''} ${q.v?'vi':''}">${o.map(i=>`<button data-p="${i}" ${q.im?`aria-label="${q.o[i]}"`:''}>${q.im?`<img src="${q.im[i]}" alt="">`:q.v?VIG.html(q.v[i])+`<span>${q.o[i]}</span>`:q.o[i]}</button>`).join('')}</div>`,T);if(q.v)VIG.charge();
   $('.op').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;const v=+b.dataset.p;fige(b);repond(v,1,v==q.a?Math.round(50*left()/T):0)}},
  score(q){S.P.forEach((_,p)=>{if(G.a[p]===q.a)G.rp[p]=100+G.b[p]})},
- corr(q){corr(q,`<div class="ans">${q.o[q.a]}</div><div class="op">${[q.a,...G.o.filter(i=>i!=q.a)].map(i=>`<div class="r ${i==q.a?'':'no'}">${q.im?`<img class="th" src="${q.im[i]}" alt="">`:''}<span>${q.o[i]}</span>${avs(J().filter(p=>G.a[p]==i))}</div>`).join('')}</div>`,G.a[me()]==null?'Temps écoulé':mine())}});
+ corr(q){corr(q,`<div class="ans">${q.o[q.a]}</div><div class="op">${[q.a,...G.o.filter(i=>i!=q.a)].map(i=>`<div class="r ${i==q.a?'':'no'}">${q.im?`<img class="th" src="${q.im[i]}" alt="">`:q.v?VIG.html(q.v[i]):''}<span>${q.o[i]}</span>${avs(J().filter(p=>G.a[p]==i))}</div>`).join('')}</div>`,G.a[me()]==null?'Temps écoulé':mine());if(q.v)VIG.charge()}});
 
 // indices progressifs : jeux 3 et 8
 const steps=(pts,T,draw,next,sol)=>({
@@ -296,7 +296,7 @@ steps(ZP,15,q=>`<div class="q s ctr">${q.q}</div><div class="lens"><img src="${q
    l.onpointermove=v=>{let d=v.clientY-y;while(d>h/2&&l.nextElementSibling){l.before(l.nextElementSibling);y+=h;d-=h}while(d<-h/2&&l.previousElementSibling){l.after(l.previousElementSibling);y-=h;d+=h}l.style.transform=`translateY(${d}px)`};
    l.onpointerup=l.onpointercancel=()=>{l.onpointermove=l.onpointerup=l.onpointercancel=null;l.style.transform='';l.classList.remove('drag')}}},
  score(q){S.P.forEach((_,p)=>{if(!G.a[p])return;const k=G.b[p]=G.a[p].filter((x,i)=>x==i).length;G.rp[p]=k*25+(k==q.l.length?50:0)})},
- corr(q){const a=G.a[me()];corr(q,`<div class="q s">${q.q}</div><ul class="srt">${q.l.map((x,i)=>`<li style="cursor:default;touch-action:auto" class="${a?.[i]==i?'':'bad'}">${i+1}<span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul><p class="sm">En plein : ce que tu avais bien placé.</p>`,G.b[me()]?`${G.b[me()]} sur ${q.l.length} à la bonne place, +${G.rp[me()]} points`:'Rien à la bonne place cette fois')}},
+ corr(q){const a=G.a[me()];corr(q,`<div class="q s">${q.q}</div><div class="cmp ${a?'':'seul'}">${a?'<b>Ton classement</b>':''}<b>Le bon ordre</b>${q.l.map((x,i)=>`${a?`<div class="${a[i]==i?'':'bad'}"><em>${i+1}</em><span>${q.l[a[i]][0]}</span></div>`:''}<div class="bon"><em>${i+1}</em><span>${x[0]}<small>${x[1]}</small></span></div>`).join('')}</div>${a?'<p class="sm">En plein à gauche : ce que tu avais bien placé.</p>':''}`,G.b[me()]?`${G.b[me()]} sur ${q.l.length} à la bonne place, +${G.rp[me()]} points`:'Rien à la bonne place cette fois')}},
 {play(q){page(`<div class="q">${q.q}</div><p class="ver">Que va répondre la majorité ?</p><div class="op g2 mt">${q.o.map((t,i)=>`<button data-p="${i}">${t}</button>`).join('')}</div>`,20);
   $('.op').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.disabled)return;fige(b);repond(+b.dataset.p)}},
  score(q){const c=G.ct=q.o.map((_,i)=>G.a.filter(x=>x===i).length),m=Math.max(...c);S.P.forEach((_,p)=>{if(G.a[p]!=null&&c[G.a[p]]==m)G.rp[p]=100})},

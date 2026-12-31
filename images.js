@@ -1,0 +1,87 @@
+// L'intrus : une image par réponse, dans l'ordre des réponses (la première est la bonne).
+// Un titre = la photo libre de cet article de Wikipédia en français ; sinon un pictogramme.
+const VIGNETTES={
+'Lequel de ces monuments ne se situe pas dans une capitale ?':['Sagrada Família','Tour Eiffel','Colisée','Big Ben'],
+'Lequel de ces lieux n’est pas en Bretagne ?':['Mont-Saint-Michel','Saint-Malo','Alignements de Carnac','Pointe du Raz','Fort-la-Latte'],
+'Quel dessert n’est pas breton ?':['Canelé','Kouign-amann','Far breton','Gâteau breton'],
+'Quel instrument n’est pas de la même famille ?':['Clarinette','Violon','Alto (violon)','Violoncelle','Contrebasse'],
+'Laquelle de ces villes n’est pas une capitale ?':['Sydney','Ottawa','Wellington','Brasilia'],
+'Laquelle de ces villes n’est pas en Italie ?':['Split','Bologne','Turin','Vérone','Pise'],
+'Laquelle de ces îles n’est pas grecque ?':['Majorque','Santorin','Corfou','Mykonos','Crète'],
+'Lequel de ces pays n’a pas l’euro ?':['Drapeau du Danemark','Drapeau du Portugal','Drapeau de la Finlande','Drapeau de l\'Irlande','Drapeau de la Grèce'],
+'Laquelle de ces villes n’est pas au bord de la mer ?':['Madrid','Barcelone','Lisbonne','Naples','Copenhague'],
+'Laquelle n’est pas une ville du Japon ?':['Séoul','Kyoto','Osaka','Hiroshima','Nara'],
+'Lequel de ces pays n’est pas une île ?':['Drapeau du Portugal','Drapeau de l\'Islande','Drapeau de Madagascar','Drapeau de Cuba','Drapeau du Sri Lanka'],
+'Lequel n’est pas un fleuve français ?':['Tage','Garonne','Rhône','Loire','Seine'],
+'Lequel de ces pays n’est pas en Amérique du Sud ?':['Drapeau du Panama','Drapeau de l\'Uruguay','Drapeau de la Colombie','Drapeau du Paraguay'],
+'Quel drapeau ne comporte pas de rouge ?':['Acropole d\'Athènes','Cervin','Mont Fuji','Chutes du Niagara','Château du Wawel'],
+'Lequel n’est pas une planète du système solaire ?':['Pluton (planète naine)','Neptune (planète)','Uranus (planète)','Saturne (planète)','Mercure (planète)'],
+'Laquelle de ces étendues d’eau est un lac ?':['Lac Titicaca','Mer Baltique','Mer Égée','Mer Noire','Mer Adriatique'],
+'Lequel de ces monuments n’est pas à Paris ?':['Château de Chambord','Opéra Garnier','Panthéon (Paris)','Basilique du Sacré-Cœur de Montmartre'],
+'Lequel n’est pas un élément de cathédrale ?':['Poupe','Nef','Transept','Abside','Chœur (architecture)'],
+'Lequel n’est pas un type de toit ?':['Linteau (architecture)','Comble à la Mansart','Croupe (architecture)','Shed'],
+'Laquelle n’est pas une colonne antique ?':['Architecture gothique','Ordre dorique','Ordre ionique','Ordre corinthien'],
+'Lequel n’est pas en Égypte ?':['Pétra','Karnak','Temple de Louxor','Temples d\'Abou Simbel','Pyramides de Gizeh'],
+'Lequel n’est pas un pont ?':['Parthénon','Golden Gate Bridge','Pont du Rialto','Pont Charles'],
+'Lequel n’est pas un fromage français ?':['Manchego','Comté (fromage)','Reblochon','Munster (fromage)','Cantal (fromage)'],
+'Lequel n’est pas une forme de pâtes ?':['Pesto','Penne','Farfalle','Orecchiette'],
+'Lequel n’est pas un agrume ?':['Grenade (fruit)','Citron','Pamplemousse','Kumquat'],
+'Quel cocktail ne contient pas de rhum ?':['Margarita (cocktail)','Mojito','Piña colada','Daïquiri'],
+'Lequel n’est pas une spécialité italienne ?':['Paella','Risotto','Polenta','Osso buco'],
+'Lequel n’est pas un légume racine ?':['Épinard','Carotte','Navet','Radis','Betterave'],
+'Quel vin n’est pas un bordeaux ?':['Pommard','Château Margaux','Pauillac','Saint-Émilion'],
+'Lequel n’est pas un instrument à vent ?':['Harpe','Hautbois','Trombone','Flûte traversière','Tuba (instrument de musique)'],
+'Lequel n’est pas une danse ?':['Sitar','Tango','Valse','Salsa (danse)','Flamenco'],
+'Lequel n’est pas un opéra ?':['🦢','🌹','🥂','🪄'],
+'Lequel n’est pas un film de Steven Spielberg ?':['👽','🚲','🦈','🦖'],
+'Lequel n’est pas un film Pixar ?':['🧅','🏎️','🤖','💀','🛵'],
+'Lequel n’est pas un des sept nains ?':['💭','😠','🤧','🤪','😊','🤓'],
+'Laquelle n’est pas une maison de Poudlard ?':['🐴','🦁','🦅','🦡','🐍'],
+'Lequel n’est pas une décoration de Noël ?':['Muguet de mai','Guirlande','Boule de Noël','⭐','Couronne de l\'Avent'],
+'Lequel n’est pas un renne du père Noël ?':['❄️','🌪️','💃','☄️','💘'],
+'Lequel ne fait pas partie des treize desserts provençaux ?':['Canelé','Nougat','Figue','Datte'],
+'Lequel n’est pas un porte-bonheur du Nouvel An ?':['☂️','Lentille cultivée','Raisin','Gui blanc'],
+'Laquelle de ces villes ne fête pas minuit avant Paris ?':['Lisbonne','Sydney','Tokyo','Moscou'],
+'Laquelle n’est pas une fête juive ?':['Divali','Hanoucca','Pessa\'h','Yom Kippour'],
+'Quel vêtement n’est pas traditionnel d’Asie ?':['Poncho','Kimono','Sari (vêtement)','Hanbok'],
+'Lequel n’est pas un mammifère ?':['Manchot','Dauphin','Chiroptera','Baleine à bosse'],
+'Laquelle n’est pas une des sept merveilles du monde antique ?':['Colisée','Phare d\'Alexandrie','Colosse de Rhodes','Pyramide de Khéops'],
+'Lequel n’est pas un félin ?':['Hyène','Lynx','Puma','Guépard'],
+'Lequel n’est pas un os ?':['Muscle deltoïde','Fémur','Tibia','Humérus'],
+'Laquelle n’est pas une île bretonne ?':['Île de Noirmoutier','Ouessant','Île de Groix','Île-de-Bréhat','Île de Sein'],
+'Laquelle de ces villes n’est pas dans le Finistère ?':['Lorient','Quimper','Morlaix','Concarneau','Brest'],
+'Lequel n’est pas une spécialité bretonne ?':['Calisson','Kig ha farz','Chouchen','Palet breton'],
+'Lequel de ces mots n’est pas breton ?':['Fjord','Dolmen','Menhir','Bijou'],
+'Lequel n’est pas à Brest ?':['Place des Lices (Rennes)','Tour Tanguy','Pont de Recouvrance','Océanopolis'],
+'Lequel de ces animaux ne pond pas d’œufs ?':['Koala','Ornithorynque','Tortue','Autruche d\'Afrique'],
+'Laquelle n’est pas une vraie phobie ?':['🍪','🔘','🤡','🔢'],
+'Laquelle n’est pas une façon de dire bonne année ?':['Drapeau de l\'Italie','Drapeau du Royaume-Uni','Drapeau de l\'Espagne','Drapeau de la Bretagne'],
+'Laquelle n’est pas une maison de champagne ?':['Hennessy (cognac)','Ruinart','Bollinger','Taittinger'],
+'Lequel n’est pas un accessoire de réveillon ?':['Râteau (outil)','Langue de belle-mère','Serpentin (fête)','Confetti'],
+'Laquelle n’est pas une fête de Nouvel An ?':['Thanksgiving','Fête du Têt','Norouz','Hogmanay'],
+'Quelle ville ne fête pas le Nouvel An en été ?':['Reykjavik','Sydney','Buenos Aires','Le Cap','Rio de Janeiro'],
+'Quelle tradition du Nouvel An est inventée ?':['✂️','🍽️','🍇','🔥'],
+'Quel vin ne fait pas de bulles ?':['Chablis','Crémant','Prosecco','Cava (vin)'],
+'Lequel n’est pas un personnage de la crèche ?':['🎅','🧔','👑','🐂'],
+'Lequel n’est pas un film de Noël ?':['🦈','🧝','❤️','🎁'],
+'Laquelle n’est pas une chanson de Noël ?':['🎸','🛷','🌙','🎄'],
+'Lequel n’est pas un dessert de Noël ?':['Gaspacho','Panettone','Stollen','Bûche de Noël'],
+'Lequel n’est pas un Roi mage ?':['🎩','🪙','🕯️','🏺'],
+'Lequel n’est pas un arbre utilisé comme sapin de Noël ?':['Baobab africain','Sapin de Nordmann','Épicéa commun','Sapin noble']
+};
+// les questions sans image possible (portraits, nombres…) ne sont plus tirées
+BANK[7]=BANK[7].filter(q=>q.im||(q.v=VIGNETTES[q.q]));
+const VIG=(()=>{const K='bh-vignettes-1';let m={},cours=null;try{m=JSON.parse(localStorage.getItem(K))||{}}catch{}
+ const wiki=t=>/^[A-Za-zÀ-ÿ]/.test(t);
+ const pose=()=>document.querySelectorAll('.vg[data-w]:empty').forEach(e=>{const u=m[e.dataset.w];if(!u)return;const i=new Image;i.alt='';i.onload=()=>e.replaceChildren(i);i.src=u});
+ // liste des photos demandée une seule fois à Wikipédia, puis gardée sur le téléphone
+ const charge=()=>{const l=[...new Set(BANK[7].flatMap(q=>q.v||[]).filter(wiki))].filter(t=>!(t in m));if(!l.length)return Promise.resolve(pose());
+  return cours??=(async()=>{try{for(let k=0;k<l.length;k+=50){const lot=l.slice(k,k+50),r=await fetch('https://fr.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilimit=50&titles='+encodeURIComponent(lot.join('|')));if(!r.ok)break;const d=(await r.json()).query,vers={};
+    [...d.normalized||[],...d.redirects||[]].forEach(x=>vers[x.from]=x.to);const im={};d.pages.forEach(p=>im[p.title]=p.thumbnail?.source||'');
+    lot.forEach(t=>{let x=t;for(let i=0;i<4&&vers[x];i++)x=vers[x];m[t]=im[x]||''})}
+   try{localStorage.setItem(K,JSON.stringify(m))}catch{}}catch{}cours=null;pose()})()};
+ return{charge,pose,m,
+  // vignette d'une réponse : la photo se pose dès qu'elle arrive
+  html:t=>wiki(t)?`<i class="vg" data-w="${t.replace(/"/g,'&quot;')}"></i>`:`<i class="vg"><u>${t}</u></i>`,
+  // photos de la question suivante chargées d'avance
+  avance:q=>(q?.v||[]).forEach(t=>{if(m[t])new Image().src=m[t]})}})();
