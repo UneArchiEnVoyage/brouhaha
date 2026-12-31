@@ -1,9 +1,9 @@
 // Liaison entre téléphones. Chaque téléphone diffuse son état complet (« absolu ») dès qu'il change et toutes les 2 secondes :
-// un message perdu est donc rattrapé tout seul. Deux relais gratuits en parallèle : si l'un tombe, l'autre continue.
+// un message perdu est donc rattrapé tout seul. Trois relais gratuits en parallèle : si l'un tombe, l'autre continue.
 // ?essai dans l'adresse : chaque onglet compte comme un téléphone différent, pour tester sur un seul appareil
 const STOCK=(()=>{try{return /[?&]essai/.test(location.search)?sessionStorage:localStorage}catch{return{getItem(){return null},setItem(){},removeItem(){}}}})();
 const NET=(()=>{
- const RELAIS=window.NET_RELAIS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+ const RELAIS=window.NET_RELAIS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
  let pid;try{pid=STOCK.getItem('bh-pid')}catch{}
  if(!pid){pid=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(36)).join('').slice(0,9);}
  try{STOCK.setItem('bh-pid',pid)}catch{}
